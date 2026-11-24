@@ -70,10 +70,38 @@ struct RoutingTests {
         #expect(handled == [deepLink.url])
         #expect(opened.isEmpty)
 
-        // Without an app handler, the system opens it.
-        ActionRouter(deepLinkHandler: { _, _ in false }, openURL: { opened.append($0) })
+        // Without an app handler, the system opens it only because the app registered "myshop".
+        ActionRouter(deepLinkHandler: { _, _ in false }, appSchemes: ["MyShop"], openURL: { opened.append($0) })
             .perform(deepLink, for: EgoiMessage(hash: "h"))
         #expect(opened == [deepLink.url])
+    }
+
+    @Test(arguments: [
+        "tel:+351900000000", "sms:+351900000000", "facetime:someone@example.com",
+        "itms-services://?action=download-manifest&url=https://evil.example/app.plist",
+        "otherapp://path", "javascript:alert(1)", "file:///etc/passwd",
+    ])
+    func unhandledDeepLinkNeverOpensForeignSchemes(_ link: String) throws {
+        var opened: [URL] = []
+        let url = try #require(URL(string: link))
+        let router = ActionRouter(deepLinkHandler: { _, _ in false }, appSchemes: ["myshop"], openURL: { opened.append($0) })
+
+        router.perform(EgoiAction(kind: .deepLink, title: "a", cancelTitle: "b", url: url), for: EgoiMessage(hash: "h"))
+
+        #expect(opened.isEmpty)
+    }
+
+    @Test func unhandledWebDeepLinkOpens() throws {
+        var opened: [URL] = []
+        let url = try #require(URL(string: "https://www.e-goi.com/promo"))
+        ActionRouter(deepLinkHandler: { _, _ in false }, appSchemes: [], openURL: { opened.append($0) })
+            .perform(EgoiAction(kind: .deepLink, title: "a", cancelTitle: "b", url: url), for: EgoiMessage(hash: "h"))
+        #expect(opened == [url])
+    }
+
+    @Test func readsRegisteredSchemesFromInfoPlist() {
+        // The test bundle registers no URL types.
+        #expect(ActionRouter.registeredSchemes(bundle: Bundle(for: BundleToken.self)).isEmpty)
     }
 
     @Test func badgePolicies() async {
@@ -119,3 +147,5 @@ actor BadgeRecorder {
     private(set) var values: [Int] = []
     func record(_ value: Int) { values.append(value) }
 }
+
+private final class BundleToken {}

@@ -41,4 +41,4 @@ Return `false` from ``EgoiPushDelegate/egoiPush(_:shouldPresentDialogFor:)`` and
 
 ## Deep links
 
-Actions of type deeplink call ``EgoiPushDelegate/egoiPush(_:didReceiveDeepLink:message:)``. If no delegate is set, the SDK asks the system to open the URL. Web actions only open `http` and `https` links.
+Actions of type deeplink call ``EgoiPushDelegate/egoiPush(_:didReceiveDeepLink:message:)``. If no delegate is set, the SDK opens the link only when its scheme is one your app registered (`CFBundleURLTypes`) or `http`/`https`; any other scheme (`tel:`, `sms:`, other apps…) is ignored. Web actions only open `http` and `https` links.

@@ -11,7 +11,8 @@ public protocol EgoiPushDelegate: AnyObject {
 
     /// The user confirmed an action of type deeplink. Route `url` inside your app.
     ///
-    /// If no delegate is set, the SDK asks the system to open the URL.
+    /// If no delegate is set, the SDK opens the URL only when its scheme is registered by your app
+    /// (`CFBundleURLTypes`) or is http/https. Other schemes from the payload are ignored.
     func egoiPush(_ push: EgoiPush, didReceiveDeepLink url: URL, message: EgoiMessage)
 
     /// The user opened a notification that has no call to action.

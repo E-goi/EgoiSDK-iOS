@@ -38,34 +38,57 @@ final class DialogPresenter {
 }
 
 /// Opens the link of a confirmed action.
+///
+/// The URL comes from the push payload, so the SDK never hands an arbitrary scheme to the system
+/// (`tel:`, `sms:`, `facetime:`, `itms-services:`, other apps…):
+/// - web actions open only http and https;
+/// - deep links go to the app's delegate first; if nobody handles them, the SDK opens them only
+///   when the scheme is one the app registered itself (`CFBundleURLTypes`) or http/https.
 @MainActor
 final class ActionRouter {
     private let deepLinkHandler: @MainActor (URL, EgoiMessage) -> Bool
     private let openURL: @MainActor (URL) -> Void
+    private let appSchemes: Set<String>
+    private let log = EgoiLog("actions")
 
-    /// - Parameter deepLinkHandler: Returns `true` when the app handled the deep link.
+    static let webSchemes: Set<String> = ["http", "https"]
+
+    /// - Parameters:
+    ///   - deepLinkHandler: Returns `true` when the app handled the deep link.
+    ///   - appSchemes: URL schemes the app registered. Defaults to the main bundle's `CFBundleURLTypes`.
     init(
         deepLinkHandler: @escaping @MainActor (URL, EgoiMessage) -> Bool,
+        appSchemes: Set<String> = ActionRouter.registeredSchemes(),
         openURL: @escaping @MainActor (URL) -> Void = { UIApplication.shared.open($0) }
     ) {
         self.deepLinkHandler = deepLinkHandler
+        self.appSchemes = Set(appSchemes.map { $0.lowercased() })
         self.openURL = openURL
     }
 
     func perform(_ action: EgoiAction, for message: EgoiMessage) {
+        let scheme = action.url.scheme?.lowercased() ?? ""
         switch action.kind {
         case .deepLink:
-            if !deepLinkHandler(action.url, message) {
-                openURL(action.url)
+            if deepLinkHandler(action.url, message) { return }
+            guard Self.webSchemes.contains(scheme) || appSchemes.contains(scheme) else {
+                log.error("Ignoring deep link with scheme '\(scheme)': not registered by this app. Handle it in EgoiPushDelegate.")
+                return
             }
+            openURL(action.url)
         case .url:
-            // Web actions only open web pages, never other apps' URL schemes.
-            guard let scheme = action.url.scheme?.lowercased(), scheme == "https" || scheme == "http" else {
-                EgoiLog("actions").error("Ignoring action URL with scheme \(action.url.scheme ?? "none")")
+            guard Self.webSchemes.contains(scheme) else {
+                log.error("Ignoring action URL with scheme '\(scheme)'")
                 return
             }
             openURL(action.url)
         }
+    }
+
+    /// Schemes from the main bundle's `CFBundleURLTypes`.
+    static func registeredSchemes(bundle: Bundle = .main) -> Set<String> {
+        let types = bundle.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]] ?? []
+        return Set(types.flatMap { ($0["CFBundleURLSchemes"] as? [String]) ?? [] }.map { $0.lowercased() })
     }
 }
 
