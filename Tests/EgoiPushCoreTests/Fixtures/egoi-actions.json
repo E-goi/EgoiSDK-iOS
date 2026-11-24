@@ -1,0 +1,22 @@
+{
+  "aps": {
+    "alert": { "title": "Summer sale", "body": "Up to 50% off" },
+    "mutable-content": 1,
+    "badge": 3,
+    "title": "Summer sale",
+    "body": "Up to 50% off",
+    "image": "https://cdn.example.com/campaign.png",
+    "message-hash": "abc123hash",
+    "mailing-id": "4521",
+    "list-id": "7",
+    "contact-id": "9f8e7d6c",
+    "account-id": "1001",
+    "application-id": "app-55",
+    "message-id": "88",
+    "latitude": "0",
+    "longitude": "0",
+    "radius": "0",
+    "duration": "0",
+    "actions": "{\"type\":\"url\",\"text\":\"See offers\",\"url\":\"https://shop.example.com/sale\",\"text-cancel\":\"Not now\"}"
+  }
+}

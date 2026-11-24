@@ -1,0 +1,16 @@
+{
+  "aps": {
+    "title": "Malformed fields",
+    "message-hash": "bad000hash",
+    "mailing-id": "not-a-number",
+    "list-id": "",
+    "contact-id": "",
+    "latitude": "abc",
+    "longitude": "-8.6",
+    "radius": "-5",
+    "duration": "x",
+    "time-start": "9",
+    "time-end": "25:00",
+    "actions": "{not json"
+  }
+}

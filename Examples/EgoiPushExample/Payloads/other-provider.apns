@@ -1,0 +1,5 @@
+{
+  "Simulator Target Bundle": "com.egoiapp.pushkit.example",
+  "aps": { "alert": { "title": "Not from E-goi", "body": "The SDK must leave this one alone" }, "sound": "default" },
+  "custom": { "route": "/home" }
+}

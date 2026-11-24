@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build, test and docs
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app
+
+      - name: Cache Swift packages
+        uses: actions/cache@v4
+        with:
+          path: .build/ci/SourcePackages
+          key: spm-${{ hashFiles('Package.swift', 'Package.resolved') }}
+
+      - name: Lint
+        run: swift format lint --strict --recursive Sources Tests
+
+      - name: Unit tests
+        run: |
+          xcodebuild test \
+            -scheme EgoiPushKit-Package \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -derivedDataPath .build/ci \
+            -quiet
+
+      - name: Example app
+        working-directory: Examples/EgoiPushExample
+        run: |
+          xcodebuild build \
+            -project EgoiPushExample.xcodeproj \
+            -scheme EgoiPushExample \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath ../../.build/ci-example \
+            -quiet
+
+      - name: Documentation
+        run: |
+          xcodebuild docbuild \
+            -scheme EgoiPushKit \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath .build/ci-docs \
+            -quiet

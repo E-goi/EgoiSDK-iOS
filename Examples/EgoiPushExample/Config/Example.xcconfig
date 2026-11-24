@@ -1,0 +1,14 @@
+// Build settings shared by the example app and its extension.
+// Put your own values in Secrets.xcconfig (copy Secrets.xcconfig.example). That file is git-ignored.
+
+EXAMPLE_BUNDLE_ID = com.egoiapp.pushkit.example
+EXAMPLE_DEVELOPMENT_TEAM =
+EGOI_APP_GROUP = group.com.egoiapp.pushkit.example
+EGOI_APP_ID = YOUR_APP_ID
+EGOI_SDK_KEY = YOUR_PUSH_SDK_KEY
+EGOI_SERVER_URL =
+
+// Simulator builds are signed locally so the App Group entitlement applies without a team.
+CODE_SIGN_IDENTITY[sdk=iphonesimulator*] = -
+
+#include? "Secrets.xcconfig"

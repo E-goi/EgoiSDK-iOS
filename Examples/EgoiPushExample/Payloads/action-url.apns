@@ -1,0 +1,14 @@
+{
+  "Simulator Target Bundle": "com.egoiapp.pushkit.example",
+  "aps": {
+    "alert": { "title": "Summer sale", "body": "Long-press for the buttons, tap for the dialog" },
+    "mutable-content": 1,
+    "sound": "default",
+    "title": "Summer sale",
+    "body": "Long-press for the buttons, tap for the dialog",
+    "message-hash": "sim-url-0002",
+    "mailing-id": "2",
+    "contact-id": "sim-contact",
+    "actions": "{\"type\":\"url\",\"text\":\"See offers\",\"url\":\"https://www.e-goi.com\",\"text-cancel\":\"Not now\"}"
+  }
+}
