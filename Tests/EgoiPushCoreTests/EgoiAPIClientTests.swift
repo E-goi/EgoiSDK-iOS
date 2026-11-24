@@ -87,4 +87,38 @@ struct EgoiAPIClientTests {
         #expect(throws: EgoiPushError.missingContact) { try EventRecord(event: .received, message: .sample(contactID: nil)) }
         #expect(throws: EgoiPushError.missingContact) { try EventRecord(event: .received, message: .sample(contactID: "")) }
     }
+
+    /// The event route is served by reactivity-api, which answers `200 "OK"` (a JSON string), not
+    /// `{"success": true}`. Treating that as a rejection would drop every event.
+    @Test(arguments: [
+        MockTransport.Reply.status(200, json: #""OK""#),
+        .status(200, json: "OK"),
+        .status(200, json: ""),
+        .status(202),
+    ])
+    func eventAcceptsAnySuccessStatus(_ reply: MockTransport.Reply) async throws {
+        let client = EgoiAPIClient(credentials: .test, transport: MockTransport([reply]))
+        try await client.sendEvent(try EventRecord(event: .received, message: .sample()))
+    }
+
+    @Test func eventRejectedWhenBodySaysSo() async throws {
+        let client = EgoiAPIClient(credentials: .test, transport: MockTransport([.status(200, json: #"{"success":false}"#)]))
+        let record = try EventRecord(event: .opened, message: .sample())
+        await #expect(throws: EgoiPushError.rejected) { try await client.sendEvent(record) }
+    }
+
+    @Test func tokenStillNeedsSuccessFlag() async {
+        let client = EgoiAPIClient(credentials: .test, transport: MockTransport([.status(200, json: #""OK""#)]))
+        await #expect(throws: EgoiPushError.rejected) { try await client.registerToken("t", identity: nil) }
+    }
+
+    @Test func reactivityResponseEmptiesTheOutbox() async throws {
+        let transport = MockTransport([.status(200, json: #""OK""#)])
+        let client = EgoiAPIClient(credentials: .test, transport: transport)
+        let outbox = EventOutbox(directory: temporaryDirectory()) { client }
+        await outbox.enqueue(try EventRecord(event: .received, message: .sample()))
+
+        #expect(await outbox.flush() == 0)
+        #expect(transport.requests.count == 1)
+    }
 }

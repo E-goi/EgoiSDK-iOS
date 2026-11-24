@@ -13,7 +13,7 @@ enum Fixture {
 
 /// Records requests and answers with queued responses.
 final class MockTransport: HTTPTransport, @unchecked Sendable {
-    enum Reply {
+    enum Reply: Sendable {
         case status(Int, json: String = #"{"success":true}"#)
         case failure(URLError.Code)
     }

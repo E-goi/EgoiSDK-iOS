@@ -75,7 +75,7 @@ package struct EgoiAPIClient: Sendable {
         if let identity {
             body["two_steps_data"] = ["field": identity.field, "value": identity.value]
         }
-        try await post(path: "token", body: body)
+        try await post(path: "token", body: body, confirmation: .successFlag)
     }
 
     package func sendEvent(_ record: EventRecord) async throws {
@@ -88,7 +88,7 @@ package struct EgoiAPIClient: Sendable {
         if let mailingID = record.mailingID {
             body["mailing_id"] = mailingID
         }
-        try await post(path: "event", body: body)
+        try await post(path: "event", body: body, confirmation: .successStatus)
     }
 
     func makeRequest(path: String, body: [String: Any]) throws -> URLRequest {
@@ -107,7 +107,16 @@ package struct EgoiAPIClient: Sendable {
         return request
     }
 
-    private func post(path: String, body: [String: Any]) async throws {
+    /// How a 2xx response proves the request was accepted.
+    private enum Confirmation {
+        /// api-v3 (token route) answers 202 with `{"success": true}`.
+        case successFlag
+        /// reactivity-api (event route, behind the same host) answers `200 "OK"`. Any 2xx counts,
+        /// unless the body explicitly says `{"success": false}`.
+        case successStatus
+    }
+
+    private func post(path: String, body: [String: Any], confirmation: Confirmation) async throws {
         let request = try makeRequest(path: path, body: body)
 
         let data: Data
@@ -123,10 +132,13 @@ package struct EgoiAPIClient: Sendable {
         guard (200..<300).contains(response.statusCode) else {
             throw EgoiPushError.http(statusCode: response.statusCode)
         }
-        // The API answers 202 with {"success": true}.
-        let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
-        guard json?["success"] as? Bool == true else {
-            throw EgoiPushError.rejected
+        let json = (try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])) as? [String: Any]
+        let success = json?["success"] as? Bool
+        switch confirmation {
+        case .successFlag:
+            guard success == true else { throw EgoiPushError.rejected }
+        case .successStatus:
+            guard success != false else { throw EgoiPushError.rejected }
         }
     }
 }
