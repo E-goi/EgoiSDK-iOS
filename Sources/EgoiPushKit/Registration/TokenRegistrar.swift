@@ -126,9 +126,13 @@ final class TokenRegistrar {
     }
 
     private func scheduleRetry(attempt: Int) {
-        guard attempt < retryDelays.count else { return }
+        guard attempt < retryDelays.count else {
+            log.error("Token registration gave up after \(retryDelays.count) retries; it will be tried again on the next launch")
+            return
+        }
         retryTask?.cancel()
         let delay = retryDelays[attempt]
+        log.info("Token registration will be retried in \(delay) (retry \(attempt + 1) of \(retryDelays.count))")
         retryTask = Task { [weak self] in
             try? await Task.sleep(for: delay)
             guard !Task.isCancelled, let self else { return }

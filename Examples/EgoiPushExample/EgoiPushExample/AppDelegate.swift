@@ -91,7 +91,10 @@ enum ExampleSettings {
     static var appGroup: String { value("EgoiAppGroup") }
 
     static var server: EgoiPush.Configuration.Server {
-        let custom = value("EgoiServerURL")
+        // The EGOI_SERVER_URL_OVERRIDE environment variable (set in the scheme or at launch) wins, so you can
+        // point a run at an unreachable host to test offline behaviour without touching Secrets.xcconfig.
+        let override = ProcessInfo.processInfo.environment["EGOI_SERVER_URL_OVERRIDE"] ?? ""
+        let custom = override.isEmpty ? value("EgoiServerURL") : override
         guard !custom.isEmpty, let url = URL(string: custom) else { return .production }
         return .custom(url)
     }
