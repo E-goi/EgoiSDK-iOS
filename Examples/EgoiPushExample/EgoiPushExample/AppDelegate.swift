@@ -25,6 +25,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
                 sdkKey: ExampleSettings.sdkKey,
                 appGroup: ExampleSettings.appGroup,
                 integration: .automatic,
+                geoPushEnabled: ProcessInfo.processInfo.environment["EGOI_GEOPUSH"] != "off",
                 badgePolicy: .resetOnOpen,
                 server: ExampleSettings.server,
                 logLevel: .debug

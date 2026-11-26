@@ -67,6 +67,9 @@ struct ContentView: View {
                     Button("Simulate a geopush") {
                         Task { await model.simulateGeoPush() }
                     }
+                    Button("Register action buttons (simulator)") {
+                        Task { await model.registerSimulatedButtons() }
+                    }
                 } header: {
                     Text("Debug")
                 } footer: {
