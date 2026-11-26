@@ -5,9 +5,12 @@ import Testing
 
 @Suite("Configuration")
 struct ConfigurationTests {
+    /// A well-formed fake key, built at runtime so no key-like literal sits in the source.
+    static let validKey = key(length: 43)
+
     private func configuration(
         appID: String = "app-1",
-        sdkKey: String = "key",
+        sdkKey: String = ConfigurationTests.validKey,
         appGroup: String = "group.com.example.app",
         server: EgoiPush.Configuration.Server = .production
     ) -> EgoiPush.Configuration {
@@ -21,15 +24,51 @@ struct ConfigurationTests {
     }
 
     @Test(arguments: [
-        ("", "key", "group.com.example.app"),
-        ("  ", "key", "group.com.example.app"),
+        ("", ConfigurationTests.validKey, "group.com.example.app"),
+        ("  ", ConfigurationTests.validKey, "group.com.example.app"),
         ("app", "", "group.com.example.app"),
-        ("app", "key", "com.example.app"),
-        ("app", "key", "group."),
+        ("app", ConfigurationTests.validKey, "com.example.app"),
+        ("app", ConfigurationTests.validKey, "group."),
     ])
     func rejectsMissingValues(appID: String, sdkKey: String, appGroup: String) {
         #expect(throws: EgoiPushError.self) {
             try configuration(appID: appID, sdkKey: sdkKey, appGroup: appGroup).validate()
+        }
+    }
+
+    /// Keys that can't be push SDK keys: an account API key, wrong length (52 was seen in the wild), wrong
+    /// prefix, stray whitespace, and characters outside base64url.
+    static let badKeys: [String] = [
+        "key",
+        "an-account-api-key-0123456789abcdef0123",
+        key(length: 47),
+        key(length: 42),
+        "egpx_" + String(repeating: "x", count: 43),
+        key(length: 42) + " ",
+        key(length: 42) + "\n",
+        key(length: 42) + "=",
+    ]
+
+    static func key(length: Int) -> String {
+        "egpk_" + String(repeating: "x", count: length)
+    }
+
+    @Test(arguments: ConfigurationTests.badKeys)
+    func rejectsAKeyThatIsNotAPushSDKKey(_ key: String) {
+        #expect(throws: EgoiPushError.self) { try configuration(sdkKey: key).validate() }
+    }
+
+    @Test func theErrorSaysWhatIsWrong() {
+        do {
+            try configuration(sdkKey: Self.key(length: 47)).validate()
+            Issue.record("expected an error")
+        } catch let error as EgoiPushError {
+            let message = error.errorDescription ?? ""
+            #expect(message.contains("52 characters"))
+            #expect(message.contains("48"))
+            #expect(!message.contains(String(repeating: "x", count: 10)), "the key must not be echoed")
+        } catch {
+            Issue.record("unexpected \(error)")
         }
     }
 

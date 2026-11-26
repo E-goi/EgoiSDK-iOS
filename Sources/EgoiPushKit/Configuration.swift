@@ -76,11 +76,24 @@ extension EgoiPush {
             self.logLevel = logLevel
         }
 
+        /// Format of the keys issued by E-goi: "egpk_" followed by 43 base64url characters (48 in total).
+        static func isPushSDKKey(_ value: String) -> Bool {
+            value.range(of: #"^egpk_[A-Za-z0-9_-]{43}\z"#, options: .regularExpression) != nil
+        }
+
         func validate() throws {
             func fail(_ reason: String) -> EgoiPushError { .invalidConfiguration(reason) }
 
             guard !appID.trimmingCharacters(in: .whitespaces).isEmpty else { throw fail("appID is empty") }
             guard !sdkKey.trimmingCharacters(in: .whitespaces).isEmpty else { throw fail("sdkKey is empty") }
+            // Fail at launch rather than as a silent 401 on every request later. This also refuses an account
+            // API key, which must never be shipped inside an app.
+            guard Self.isPushSDKKey(sdkKey) else {
+                throw fail(
+                    "sdkKey is not a push SDK key (\(sdkKey.count) characters). A push SDK key starts with 'egpk_' "
+                        + "and has exactly 48 characters, with no spaces. Copy it again from the push app's settings; "
+                        + "never use the account API key.")
+            }
             guard appGroup.hasPrefix("group."), appGroup.count > "group.".count else {
                 throw fail("appGroup must be an App Group identifier such as 'group.com.yourcompany.app'")
             }
