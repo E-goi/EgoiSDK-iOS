@@ -42,6 +42,7 @@ actor CLMonitorAdapter: GeoMonitoring {
             let task = Task {
                 do {
                     for try await event in await monitor.events {
+                        if #available(iOS 18, *), event.state == .unmonitored { Self.logUnmonitored(event) }
                         continuation.yield(GeoEvent(identifier: event.identifier, state: Self.state(event.state)))
                     }
                 } catch {
@@ -78,6 +79,25 @@ actor CLMonitorAdapter: GeoMonitoring {
         let monitor = await CLMonitor(Self.name)
         self.monitor = monitor
         return monitor
+    }
+
+    /// `.unmonitored` means the system isn't watching the area; the event says why.
+    @available(iOS 18, *)
+    private static func logUnmonitored(_ event: CLMonitor.Event) {
+        var reasons: [String] = []
+        if event.authorizationDenied { reasons.append("location permission denied") }
+        if event.authorizationDeniedGlobally { reasons.append("Location Services off") }
+        if event.authorizationRestricted { reasons.append("location restricted") }
+        if event.insufficientlyInUse { reasons.append("app not sufficiently in use") }
+        if event.accuracyLimited { reasons.append("approximate location only") }
+        if event.conditionUnsupported {
+            reasons.append("condition unsupported (the iOS Simulator can't monitor areas; use a device)")
+        }
+        if event.conditionLimitExceeded { reasons.append("too many monitored areas") }
+        if event.persistenceUnavailable { reasons.append("monitoring can't be stored") }
+        if event.serviceSessionRequired { reasons.append("a CLServiceSession is required") }
+        let why = reasons.isEmpty ? "no reason given" : reasons.joined(separator: ", ")
+        EgoiLog("geopush").error("Area \(event.identifier) isn't being monitored: \(why)")
     }
 
     private static func state(_ state: CLMonitor.Event.State) -> GeoState {

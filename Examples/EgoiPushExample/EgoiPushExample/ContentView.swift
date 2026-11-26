@@ -63,6 +63,16 @@ struct ContentView: View {
                     }
                 }
 
+                Section {
+                    Button("Simulate a geopush") {
+                        Task { await model.simulateGeoPush() }
+                    }
+                } header: {
+                    Text("Debug")
+                } footer: {
+                    Text("Hands the SDK the payload a silent geopush carries (200 m around Porto). On the simulator, then run: xcrun simctl location booted set 41.1579,-8.6291")
+                }
+
                 Section("Log") {
                     if model.entries.isEmpty {
                         Text("Nothing yet").foregroundStyle(.secondary)
