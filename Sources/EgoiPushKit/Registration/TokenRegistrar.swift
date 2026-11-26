@@ -176,6 +176,12 @@ enum FirebaseToken {
         } catch {
             // Usually: the APNs token isn't available yet. Firebase posts a refresh notification later.
             log.info("Firebase token not available yet: \(error.localizedDescription)")
+            if error.localizedDescription.localizedCaseInsensitiveContains("APNS") {
+                log.error(
+                    "Firebase has no APNs token. With SwiftUI, or if Firebase swizzling is off, set "
+                        + "Messaging.messaging().apnsToken in application(_:didRegisterForRemoteNotificationsWithDeviceToken:)."
+                )
+            }
             return nil
         }
     }

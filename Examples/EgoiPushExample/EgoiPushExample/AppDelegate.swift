@@ -1,5 +1,6 @@
 import EgoiPushKit
 import FirebaseCore
+import FirebaseMessaging
 import UIKit
 
 @MainActor
@@ -34,6 +35,18 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             model.log("Configuration failed: \(error.localizedDescription)")
         }
         return true
+    }
+
+    /// Required with SwiftUI (or whenever Firebase's swizzling is off): Firebase can't intercept this callback
+    /// itself, and without the APNs token it refuses to produce an FCM token ("No APNS token specified").
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        Messaging.messaging().apnsToken = deviceToken
+        model.log("APNs token received")
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        // Typical causes: missing Push Notifications capability, or running on the simulator without a Firebase setup
+        model.log("APNs registration failed: \(error.localizedDescription)")
     }
 
     /// The one line every app needs: geopush payloads and pending events go through here.

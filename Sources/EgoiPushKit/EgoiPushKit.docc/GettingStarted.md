@@ -50,6 +50,17 @@ func application(_ application: UIApplication,
 }
 ```
 
+## Pass the APNs token to Firebase
+
+SwiftUI apps (`@UIApplicationDelegateAdaptor`) and apps with Firebase swizzling disabled must hand the APNs token to Firebase themselves. Without it, Firebase logs "No APNS token specified" and never creates an FCM token, so the device isn't registered:
+
+```swift
+func application(_ application: UIApplication,
+                 didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+    Messaging.messaging().apnsToken = deviceToken
+}
+```
+
 ## Ask for permission
 
 The SDK never asks for permissions on its own. Call this when it makes sense in your app:

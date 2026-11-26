@@ -57,7 +57,20 @@ https://github.com/E-goi/EgoiPushKit-iOS
 
    SwiftUI apps attach that delegate with `@UIApplicationDelegateAdaptor`.
 
-3. **Notification Service Extension.** Create one (File → New → Target → Notification Service Extension), add `EgoiPushKitExtension`, and replace the class:
+3. **Pass the APNs token to Firebase** if your app uses SwiftUI (`@UIApplicationDelegateAdaptor`) or has Firebase swizzling disabled. Firebase can't intercept the callback itself, and without it no FCM token is created (the log says "No APNS token specified"):
+
+   ```swift
+   import FirebaseMessaging
+
+   func application(_ application: UIApplication,
+                    didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+       Messaging.messaging().apnsToken = deviceToken
+   }
+   ```
+
+   The SDK registers the device as soon as Firebase produces the token.
+
+4. **Notification Service Extension.** Create one (File → New → Target → Notification Service Extension), add `EgoiPushKitExtension`, and replace the class:
 
    ```swift
    import EgoiPushKitExtension
@@ -67,13 +80,13 @@ https://github.com/E-goi/EgoiPushKit-iOS
    }
    ```
 
-4. **Ask for permission** when it makes sense in your app. The SDK never asks on its own:
+5. **Ask for permission** when it makes sense in your app. The SDK never asks on its own:
 
    ```swift
    try await EgoiPush.shared.requestNotificationAuthorization()
    ```
 
-5. **Optionally, link the device to a contact** of your E-goi list:
+6. **Optionally, link the device to a contact** of your E-goi list:
 
    ```swift
    try await EgoiPush.shared.identify(field: "email", value: user.email)
