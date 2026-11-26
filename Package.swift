@@ -37,6 +37,10 @@ let package = Package(
             resources: [.copy("Fixtures")]
         ),
         .testTarget(
+            name: "EgoiPushKitExtensionTests",
+            dependencies: ["EgoiPushKitExtension", "EgoiPushCore"]
+        ),
+        .testTarget(
             name: "EgoiPushKitTests",
             dependencies: ["EgoiPushKit", "EgoiPushCore"]
         ),

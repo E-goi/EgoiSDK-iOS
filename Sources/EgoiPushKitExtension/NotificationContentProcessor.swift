@@ -24,6 +24,8 @@ public final class NotificationContentProcessor: Sendable {
     private let appGroup: AppGroup?
     private let credentials: CredentialStoring
     private let downloader: AttachmentDownloader
+    private let transport: HTTPTransport
+    private let categories: CategoryStoring
     private let delivery = OSAllocatedUnfairLock<Delivery?>(initialState: nil)
     private let log = EgoiLog("extension")
 
@@ -35,10 +37,18 @@ public final class NotificationContentProcessor: Sendable {
         )
     }
 
-    package init(appGroup: AppGroup?, credentials: CredentialStoring, downloader: AttachmentDownloader = AttachmentDownloader()) {
+    package init(
+        appGroup: AppGroup?,
+        credentials: CredentialStoring,
+        downloader: AttachmentDownloader = AttachmentDownloader(),
+        transport: HTTPTransport = URLSessionTransport(),
+        categories: CategoryStoring = SystemCategoryStore()
+    ) {
         self.appGroup = appGroup
         self.credentials = credentials
         self.downloader = downloader
+        self.transport = transport
+        self.categories = categories
     }
 
     /// Processes the notification and calls `contentHandler` exactly once.
@@ -114,8 +124,9 @@ public final class NotificationContentProcessor: Sendable {
             return
         }
         let credentials = credentials
+        let transport = transport
         let outbox = EventOutbox(directory: appGroup.outboxDirectory) {
-            credentials.load().map { EgoiAPIClient(credentials: $0) }
+            credentials.load().map { EgoiAPIClient(credentials: $0, transport: transport) }
         }
         await outbox.enqueue(record)
         await outbox.flush()
@@ -123,7 +134,7 @@ public final class NotificationContentProcessor: Sendable {
 
     private func registerCategory(for message: EgoiMessage) async -> String? {
         guard let appGroup else { return nil }
-        return await CategoryRegistry(store: appGroup.store).register(for: message)
+        return await CategoryRegistry(system: categories, store: appGroup.store).register(for: message)
     }
 
     private func downloadImage(_ url: URL?) async -> URL? {
