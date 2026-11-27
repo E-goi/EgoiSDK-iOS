@@ -6,8 +6,9 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 ### 1.0.0 (planned)
 
-First release of EgoiPushKit, the Swift Package that replaces EgoiPushLibrary 2.x.
+First release of the Push module, the Swift Package that replaces EgoiPushLibrary 2.x.
 
+- The package is now `EgoiSDK` (repository `EgoiSDK-iOS`), a multi-module SDK. Push is the first module, in `Sources/Push`. The `EgoiPushKit` and `EgoiPushKitExtension` products and their APIs are unchanged.
 - Swift Package Manager, iOS 17+, Swift 6 strict concurrency.
 - Authentication with a push-scoped SDK key instead of the account API key. Requires the matching E-goi API release.
 - `EgoiPushKitExtension` library for the Notification Service Extension: images, buttons, received event and badge.

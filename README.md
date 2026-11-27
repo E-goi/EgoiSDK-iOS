@@ -1,29 +1,37 @@
-# EgoiPushKit for iOS
+# E-goi SDK for iOS
 
-Receive [E-goi](https://www.e-goi.com) push campaigns in your iOS app: rich notifications with images and buttons, in-app dialogs, deep links, delivery and open tracking, and geopush.
+One Swift Package with several modules. Add the package once and use only the modules you need.
 
-EgoiPushKit replaces [EgoiPushLibrary](https://github.com/E-goi/EgoiPushLibraryIOS) (CocoaPods). Moving from it? Read [MIGRATION.md](MIGRATION.md).
+| Module | What it does | Products |
+|---|---|---|
+| **Push** | Receive E-goi push campaigns: rich notifications with images and buttons, in-app dialogs, deep links, delivery and open tracking, and geopush. | `EgoiPushKit`, `EgoiPushKitExtension` |
 
-## Requirements
+More modules will be added to this package.
+
+## Push
+
+The Push module replaces [EgoiPushLibrary](https://github.com/E-goi/EgoiPushLibraryIOS) (CocoaPods). Moving from it? Read [MIGRATION.md](MIGRATION.md).
+
+### Requirements
 
 - iOS 17+, Xcode 16+, Swift 6
 - Firebase Cloud Messaging set up in your app, with your APNs key in the Firebase project
 - An E-goi push app: you need its **App ID** and **push SDK key**
 
-## Installation
+### Installation
 
 Swift Package Manager: **File → Add Package Dependencies…** and enter:
 
 ```
-https://github.com/E-goi/EgoiPushKit-iOS
+https://github.com/E-goi/EgoiSDK-iOS
 ```
 
-| Library | Add it to |
+| Product | Add it to |
 |---|---|
 | `EgoiPushKit` | your app target |
 | `EgoiPushKitExtension` | your Notification Service Extension target |
 
-## Setup
+### Setup
 
 1. **Capabilities.** On the app target, add Push Notifications, Background Modes → Remote notifications, and App Groups (for example `group.com.yourcompany.app`). Add the same App Group to the extension.
 
@@ -92,7 +100,7 @@ https://github.com/E-goi/EgoiPushKit-iOS
    try await EgoiPush.shared.identify(field: "email", value: user.email)
    ```
 
-## Handling taps
+### Handling taps
 
 By default the SDK handles E-goi notifications for you and passes everything else to the notification delegate you had already set. Implement `EgoiPushDelegate` to react:
 
@@ -110,7 +118,7 @@ extension AppDelegate: EgoiPushDelegate {
 
 If you'd rather keep full control of `UNUserNotificationCenter`, use `integration: .manual` and forward `presentationOptions(for:)` and `handle(_:)`. See the documentation.
 
-## Geopush
+### Geopush
 
 Ask for location permission, then geopush campaigns are shown when the user enters the campaign's area, even with the app closed:
 
@@ -121,14 +129,14 @@ await EgoiPush.shared.location.requestAlwaysAuthorization()
 
 Add `NSLocationWhenInUseUsageDescription` and `NSLocationAlwaysAndWhenInUseUsageDescription` to Info.plist. To turn geopush off, pass `geoPushEnabled: false`.
 
-## Security
+### Security
 
 - Use the **push SDK key** from your push app settings. It can only register devices and events for that app. Never put your E-goi account API key in an app: anything shipped in an app can be extracted.
 - The key is kept in the Keychain. Other state stays in your App Group. See the Security article in the documentation.
 
 ## Documentation
 
-The DocC catalog lives in `Sources/EgoiPushKit/EgoiPushKit.docc`. In Xcode, choose **Product → Build Documentation**. It covers setup, the extension, integration modes, geopush and security.
+The DocC catalog lives in `Sources/Push/Kit/EgoiPushKit.docc`. In Xcode, choose **Product → Build Documentation**. It covers setup, the extension, integration modes, geopush and security.
 
 ## Example app
 
@@ -138,7 +146,7 @@ The DocC catalog lives in `Sources/EgoiPushKit/EgoiPushKit.docc`. In Xcode, choo
 
 ```sh
 # Unit tests (Swift Testing) on the simulator
-xcodebuild test -scheme EgoiPushKit-Package -destination 'platform=iOS Simulator,name=iPhone 17'
+xcodebuild test -scheme EgoiSDK-Package -destination 'platform=iOS Simulator,name=iPhone 17'
 
 # Release: bumps the version constant and tags
 scripts/release.sh 1.0.1

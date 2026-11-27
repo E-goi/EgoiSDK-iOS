@@ -11,7 +11,7 @@ EgoiPushKit is a new package. It does everything EgoiPushLibrary did, but the in
 ## Steps
 
 1. Remove `pod 'EgoiPushLibrary'` from the Podfile and run `pod install`.
-2. Add the package `https://github.com/E-goi/EgoiPushKit-iOS`: `EgoiPushKit` to the app, `EgoiPushKitExtension` to the extension.
+2. Add the package `https://github.com/E-goi/EgoiSDK-iOS`: `EgoiPushKit` to the app, `EgoiPushKitExtension` to the extension.
 3. Create your own App Group (for example `group.com.yourcompany.app`) and add it to both targets. Remove `group.com.egoiapp.sdk`.
 4. Change the app delegate back to `UIResponder, UIApplicationDelegate` (it no longer extends `EgoiAppDelegate`) and apply the API table below.
 5. Replace the code you copied into `NotificationService.swift` with:

@@ -22,15 +22,15 @@ if git rev-parse -q --verify "refs/tags/$version" >/dev/null; then
   exit 1
 fi
 
-file="Sources/EgoiPushCore/Support/SDKVersion.swift"
+file="Sources/Push/Core/Support/SDKVersion.swift"
 sed -i '' -E "s/(static let current = \")[^\"]+(\")/\1$version\2/" "$file"
 grep -q "\"$version\"" "$file" || { echo "Could not update $file" >&2; exit 1; }
 
 echo "Running tests…"
-xcodebuild test -scheme EgoiPushKit-Package \
+xcodebuild test -scheme EgoiSDK-Package \
   -destination 'platform=iOS Simulator,name=iPhone 17' -quiet
 
 git add "$file"
 git commit -m "Release $version"
-git tag -a "$version" -m "EgoiPushKit $version"
+git tag -a "$version" -m "EgoiSDK $version"
 echo "Tagged $version. Update CHANGELOG.md if needed, then: git push origin main --tags"
