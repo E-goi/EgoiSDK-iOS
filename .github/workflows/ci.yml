@@ -35,7 +35,7 @@ jobs:
       - name: Unit tests
         run: |
           xcodebuild test \
-            -scheme EgoiPushKit-Package \
+            -scheme EgoiSDK-Package \
             -destination 'platform=iOS Simulator,name=iPhone 17' \
             -derivedDataPath .build/ci \
             -quiet
