@@ -11,7 +11,7 @@ Add the package, set up the capabilities and start the SDK.
 ## Add the package
 
 In Xcode, choose **File → Add Package Dependencies…** and enter
-`https://github.com/E-goi/EgoiPushKit-iOS`. Add:
+`https://github.com/E-goi/EgoiSDK-iOS`. From the Push module, add:
 
 - `EgoiPushKit` to the app target;
 - `EgoiPushKitExtension` to the Notification Service Extension target (see <doc:NotificationServiceExtension>).
