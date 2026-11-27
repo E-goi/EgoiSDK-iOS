@@ -40,16 +40,6 @@ jobs:
             -derivedDataPath .build/ci \
             -quiet
 
-      - name: Example app
-        working-directory: Examples/EgoiPushExample
-        run: |
-          xcodebuild build \
-            -project EgoiPushExample.xcodeproj \
-            -scheme EgoiPushExample \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath ../../.build/ci-example \
-            -quiet
-
       - name: Documentation
         run: |
           xcodebuild docbuild \

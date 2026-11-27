@@ -138,9 +138,9 @@ Add `NSLocationWhenInUseUsageDescription` and `NSLocationAlwaysAndWhenInUseUsage
 
 The DocC catalog lives in `Sources/Push/Kit/EgoiPushKit.docc`. In Xcode, choose **Product → Build Documentation**. It covers setup, the extension, integration modes, geopush and security.
 
-## Example app
+## Example apps
 
-[`Examples/EgoiPushExample`](Examples/EgoiPushExample) is a SwiftUI app with a Notification Service Extension. It includes sample payloads you can send to the simulator with `xcrun simctl push`.
+The example apps live in the separate `EgoiSDK-iOS-Examples` repository, to keep this package small. The Push example is a SwiftUI app with a Notification Service Extension and sample payloads you can send to the simulator with `xcrun simctl push`. Clone it next to this repository: it uses this package as a local package.
 
 ## Development
 
