@@ -1,0 +1,12 @@
+{
+  "aps": {
+    "alert": { "title": "Order shipped", "body": "Track your parcel" },
+    "message-hash": "num456hash",
+    "mailing-id": 4521,
+    "list-id": 7,
+    "contact-id": 123456,
+    "account-id": 1001,
+    "message-id": 88,
+    "actions": { "type": "deeplink", "text": "Track", "url": "myshop://orders/42", "text-cancel": "Close" }
+  }
+}

@@ -1,0 +1,29 @@
+# macOS
+.DS_Store
+
+# Swift Package Manager
+.build/
+.swiftpm/
+/Packages/
+Package.resolved.bak
+
+# Xcode
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcbkptlist
+*.xcscmblueprint
+
+# Secrets: never commit keys or Firebase configs
+GoogleService-Info.plist
+Secrets.xcconfig
+.env
+*.p8
+*.p12
+*.mobileprovision
+
+# Editors
+.idea/
+.vscode/
+*.swp
