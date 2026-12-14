@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Release helper. Nothing here commits to main: main only changes through pull requests.
 #
-#   scripts/release.sh bump 1.0.1    Sets the SDK version constant. Run it on a branch,
-#                                    then update CHANGELOG.md, commit and open a pull request.
+#   scripts/release.sh bump 1.0.1    Sets the SDK version constant and the CHANGELOG.md heading
+#                                    (with today's date, or $RELEASE_DATE). Run it on a branch,
+#                                    then review, commit and open a pull request.
 #   scripts/release.sh verify 1.0.1  Checks that the version constant and CHANGELOG.md are
 #                                    ready for the release. Also run by the Release workflow.
 #   scripts/release.sh tag 1.0.1     After that pull request is merged: checks main and
@@ -39,19 +40,63 @@ if [[ -n "$(git status --porcelain)" ]]; then
   exit 1
 fi
 
-bump() {
-  if [[ "$(git rev-parse --abbrev-ref HEAD)" == "main" ]]; then
-    echo "Do not bump on main: it only changes through pull requests. Create a branch first." >&2
-    exit 1
-  fi
+# Matches the CHANGELOG heading of a version: "## [1.0.1] - date", "## 1.0.1", "### 1.0.1 (date)".
+# The dots of the version are escaped.
+heading_pattern() {
+  echo "^#+ \[?${version//./\\.}\]?( |\$)"
+}
+
+bump_version() {
   if [[ "$(current_version)" == "$version" ]]; then
-    echo "$file is already at $version. Nothing to bump."
+    echo "$file is already at $version."
     return
   fi
   sed -i '' -E "s/(static let current = \")[^\"]+(\")/\1$version\2/" "$file"
   [[ "$(current_version)" == "$version" ]] || { echo "Could not update $file" >&2; exit 1; }
   echo "Set the SDK version to $version in $file."
-  echo "Next: give $changelog a '## [$version] - <date>' heading, commit, and open a pull request."
+}
+
+# Gives the release its '## [X.Y.Z] - date' heading. The date is today's, or $RELEASE_DATE.
+#   - a heading for the version marked as planned is renamed in place;
+#   - without a heading, one is added under '## [Unreleased]', so the entries waiting there
+#     become the release's and Unreleased is left empty;
+#   - a heading that is already final is left alone.
+bump_changelog() {
+  local pattern existing date tmp
+  pattern="$(heading_pattern)"
+  date="${RELEASE_DATE:-$(date +%Y-%m-%d)}"
+  existing="$(grep -E "$pattern" "$changelog" | head -n 1 || true)"
+
+  if [[ -n "$existing" && ! "$existing" =~ [Pp]lanned ]]; then
+    echo "$changelog already has a heading for $version. Left as it is."
+    return
+  fi
+  if [[ -z "$existing" ]] && ! grep -q '^## \[Unreleased\]' "$changelog"; then
+    echo "$changelog has no '## [Unreleased]' heading to put $version under." >&2
+    exit 1
+  fi
+
+  tmp="$(mktemp)"
+  RE="$pattern" NEW="## [$version] - $date" EXISTING="$existing" awk '
+    BEGIN { re = ENVIRON["RE"]; new = ENVIRON["NEW"]; replace = (ENVIRON["EXISTING"] != "") }
+    replace && !done && $0 ~ re { print new; done = 1; next }
+    { print }
+    !replace && !done && /^## \[Unreleased\]/ { print ""; print new; done = 1 }
+  ' "$changelog" >"$tmp"
+  cat "$tmp" >"$changelog"
+  rm -f "$tmp"
+  echo "Set the $changelog heading to '## [$version] - $date'."
+}
+
+bump() {
+  if [[ "$(git rev-parse --abbrev-ref HEAD)" == "main" ]]; then
+    echo "Do not bump on main: it only changes through pull requests. Create a branch first." >&2
+    exit 1
+  fi
+  # The CHANGELOG first: it is the step that can fail, and then nothing has been changed.
+  bump_changelog
+  bump_version
+  echo "Next: review the changes ('git diff'), commit, and open a pull request."
   echo "After it is merged, on main:"
   echo "  $0 tag $version"
 }
@@ -66,9 +111,8 @@ verify() {
     failed=1
   fi
 
-  # Accepts "## [1.0.1] - 2026-01-01", "## 1.0.1" and "### 1.0.1 (date)"; the dots are escaped.
   local heading
-  heading="$(grep -E "^#+ \[?${version//./\\.}\]?( |$)" "$changelog" | head -n 1 || true)"
+  heading="$(grep -E "$(heading_pattern)" "$changelog" | head -n 1 || true)"
   if [[ -z "$heading" ]]; then
     echo "$changelog has no heading for $version (expected '## [$version] - <date>')." >&2
     failed=1

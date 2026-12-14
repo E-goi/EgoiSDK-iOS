@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org).
 
-A release needs a heading of the form `## [X.Y.Z] - YYYY-MM-DD`. `scripts/release.sh verify` and the Release workflow refuse to release a version whose heading is missing or marked as planned.
+Write new entries under `## [Unreleased]`. `scripts/release.sh bump X.Y.Z` turns them into the `## [X.Y.Z] - YYYY-MM-DD` heading of the release. `scripts/release.sh verify` and the Release workflow refuse to release a version whose heading is missing or marked as planned.
 
 ## [Unreleased]
 

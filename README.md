@@ -149,8 +149,8 @@ The example apps live in the separate `EgoiSDK-iOS-Examples` repository, to keep
 xcodebuild test -scheme EgoiSDK-Package -destination 'platform=iOS Simulator,name=iPhone 17'
 
 # Release. main only changes through pull requests, so it takes three steps:
-scripts/release.sh bump 1.0.1   # on a branch: sets the version constant; add the CHANGELOG
-                                # heading, commit and open a PR
+scripts/release.sh bump 1.0.1   # on a branch: sets the version constant and the CHANGELOG
+                                # heading; review, commit and open a PR
 scripts/release.sh tag 1.0.1    # on main, after the PR is merged: creates the tag
 git push origin 1.0.1           # starts the Release workflow: it checks the tag, runs the
                                 # tests and creates the GitHub Release
