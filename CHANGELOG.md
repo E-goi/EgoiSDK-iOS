@@ -2,6 +2,8 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org).
 
+A release needs a heading of the form `## [X.Y.Z] - YYYY-MM-DD`. `scripts/release.sh verify` and the Release workflow refuse to release a version whose heading is missing or marked as planned.
+
 ## [Unreleased]
 
 ### 1.0.0 (planned)
